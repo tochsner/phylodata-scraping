@@ -16,15 +16,15 @@ extract_archive() {
             ;;
         *.tar.gz|*.tgz)
             echo "[*] Extracting $filename (tar.gz)"
-            tar -xzf "$filepath" -C "$dir"
+            tar -kxzf "$filepath" -C "$dir"
             ;;
         *.tar)
             echo "[*] Extracting $filename (tar)"
-            tar -xf "$filepath" -C "$dir"
+            tar -kxf "$filepath" -C "$dir"
             ;;
         *.gz)
             echo "[*] Decompressing $filename (gz)"
-            gunzip -k "$filepath"
+            [[ -e ${filepath%.gz} ]] || gunzip -k "$filepath"
             ;;
         *)
             echo "[!] Skipping unknown format: $filename"
@@ -34,13 +34,19 @@ extract_archive() {
 
 export -f extract_archive
 
-# Find all archives and extract them
-find "$TARGET_DIR" -type f \( \
-    -iname "*.zip" -o \
-    -iname "*.tar.gz" -o \
-    -iname "*.tgz" -o \
-    -iname "*.tar" -o \
-    -iname "*.gz" \) \
-    -exec bash -c 'extract_archive "$0"' {} \;
+# we do this multiple times to deal with nested archives
+
+
+for i in $(seq 1 5);
+do
+    # Find all archives and extract them
+    find "$TARGET_DIR" -type f \( \
+        -iname "*.zip" -o \
+        -iname "*.tar.gz" -o \
+        -iname "*.tgz" -o \
+        -iname "*.tar" -o \
+        -iname "*.gz" \) \
+        -exec bash -c 'extract_archive "$0"' {} \;
+done
 
 echo "✅ Done."
