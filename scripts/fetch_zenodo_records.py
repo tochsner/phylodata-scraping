@@ -15,10 +15,11 @@ while True:
         response = requests.get(
             'https://zenodo.org/api/records',
             params={
-                'q': 'beast +filetype:xml',
+                'q': '((beast) OR (phylogeny) OR (phylogenetic) OR (evolution) OR (tree)) AND (+filetype:xml)',
                 'type': 'dataset',
                 'access_right': 'open',
                 'size': 100,
+                'sort': 'mostrecent',
                 'page': page,
                 'access_token': ACCESS_TOKEN,
             }
@@ -27,6 +28,10 @@ while True:
         time.sleep(5)
         continue
 
+    if response.get("status") == 400:
+        # we reached the maximum num of records that can be retrieved (10'000)
+        break
+    
     if "hits" not in response:
         time.sleep(5)
         continue

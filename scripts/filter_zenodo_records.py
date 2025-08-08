@@ -11,15 +11,10 @@ from pfilter import pfilter
 with open("data/zenodo_hits.json") as handle:
     hits = json.load(handle)
 
-TREE_EXTENSIONS = {
-    "trees", "nex", "tre", "tree", "nxs"
-}
 
 def get_extension(file):
     return file["key"].split(".")[-1]
 
-def has_trees_file(hit):
-    return bool(TREE_EXTENSIONS & {get_extension(file) for file in hit["files"]})
 
 def is_beast2_xml(file):
     link = file["links"]["self"]
@@ -31,6 +26,7 @@ def is_beast2_xml(file):
     if content.status_code == 429:
         # we are rate limited
         # wait and try again
+        print("Timeout. We wait.")
         sleep(5)
         return is_beast2_xml(file)
     
@@ -40,6 +36,7 @@ def is_beast2_xml(file):
     except ValidationError as e:
         # we failed to parse the XML file
         return False
+
 
 def has_beast2_xml(hit):
     has_beast2_xml = False
@@ -53,8 +50,10 @@ def has_beast2_xml(hit):
 
     return has_beast2_xml
 
-filtered_hits = list(filter(has_trees_file, hits))
-filtered_hits = pfilter(has_beast2_xml, filtered_hits)
+filtered_hits = []
+for hit in tqdm(hits):
+    if has_beast2_xml(hit):
+        filtered_hits.append(hit)
 
 with open("data/filtered_zenodo_hits.json", "w") as handle:
-    json.dump(filtered_hits, handle)
+    json.dump(list(filtered_hits), handle)
