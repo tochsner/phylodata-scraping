@@ -1,4 +1,4 @@
-"""Fetched all Zenodo datasets that match the query 'beast +filetype:xml' and store them into
+"""Fetched all matching Zenodo datasets and store them into
 a json file."""
 
 import requests

@@ -1,3 +1,5 @@
+"""Filter all found Zenodo datasets if they contain valid BEAST2 xml files."""
+
 import requests
 import phylodata
 from io import BytesIO
